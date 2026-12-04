@@ -81,6 +81,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .btn{min-height:50px;padding:12px 28px;border-radius:99px;border:0;background:#ffc46b;color:#3a2306;font:800 17px Nunito,sans-serif;cursor:pointer;margin:6px}
 .btn.ghost{background:transparent;border:1.5px solid rgba(244,236,223,.45);color:#f4ecdf}
 .end .btn.ghost{border-color:#a88c6c;color:#4a3826}
+.snd.nudge{animation:nud 1.4s ease-in-out infinite;border-color:#ffe2a8!important;color:#ffe2a8!important}@keyframes nud{50%{transform:scale(1.08)}}
 .btn:focus-visible{outline:3px solid #ffe2a8;outline-offset:3px}
 .small{font-size:13px;opacity:.7}
 .card.title{display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:none;padding:max(66px,9vh) 20px calc(16px + env(safe-area-inset-bottom))}
@@ -222,19 +223,20 @@ function endSeq(){say("I wanted to give up so many times.\nI almost did.\nI'm so
 afterSay(()=>at(.6,()=>{R.cloudT=R.t;R.d.smile=-.2;R.d.tired=.4;buzz(30);at(1.4,()=>say("Oh.\nThere it is again.\nThat heavy feeling.",3.6));
 at(6,()=>{R.d.smile=.8;R.d.tired=0;say("It still comes back sometimes.\nBut now I know it passes.",4.2);say("It still hurts sometimes.\nIt might always hurt a little.\nBut I'm still here.");say("That little one on the pier\nis holding a tiny light.\nJust like I was.");say("Hold on, little one.\nIt gets brighter.\nI promise.");say("Maybe now\nI get to be someone else's light.");afterSay(()=>at(1,textSam))})}))}
 function textSam(){say("There's one more thing I need to do.",3.4);afterSay(()=>at(.3,()=>{const T=$("phTxt");T.textContent="";$("phSent").textContent="I'm fine.";$("phSent").hidden=false;$("phSent").classList.add("old");$("phRecv0").textContent="Haven't heard from you. You okay?";$("phRecv0").hidden=false;$("phRecv0").classList.add("old");$("phSent2").hidden=true;$("phRecv").hidden=true;$("phSt").textContent="";$("phone").hidden=false;
-let t=1.2;for(const ch of "I'm not okay. But I'm getting there."){at(t,()=>{T.textContent+=ch;buzz(4)});t+=.1}t+=.6;
+let t=1.2;for(const ch of "I'm not okay. But I'm getting there."){at(t,()=>{T.textContent+=ch;});t+=.1}t+=.6;
 at(t,()=>{T.textContent="";$("phSent2").textContent="I'm not okay. But I'm getting there.";$("phSent2").hidden=false;$("phSt").textContent="Delivered";bell(1046.5,.03,1)});
 at(t+2,()=>{$("phSt").textContent="";$("phRecv").textContent="…";$("phRecv").hidden=false});
-at(t+4,()=>{$("phRecv").textContent="I'm here. Always. Talk to me anytime.";bell(784,.04,1.5);bell(1046.5,.035,1.5,.12);buzz([20,40,20])});
+at(t+4,()=>{$("phRecv").textContent="I'm here. Always. Talk to me anytime.";bell(784,.04,1.5);bell(1046.5,.035,1.5,.12);});
 at(t+7.5,()=>{$("phone").hidden=true;say("I finally said it.\nI said it out loud.",3.8);afterSay(()=>at(1.2,youSeq))})}))}
 const YOU=[["Hey.",2.4],["You.",2.4],["Yeah, you!!\nThe one holding this screen.",3.8],["You were my light\nwhen all I could see was dark.",4.6],["You kept pushing me.\nEven when I begged you to stop.",4.4],["Thank you for not giving up on me.",4],["Please don't give up on you, either.\nYou matter.\nYou will be bright too.",5.6]];
 function youSeq(){const E=$("you"),Tx=$("youT");R.d.smile=1;R.d.wave=R.t+60;E.hidden=false;requestAnimationFrame(()=>E.classList.add("on"));buzz([40,60,40]);let t=1.2;
 YOU.forEach(([l,d],i)=>{at(t,()=>{Tx.classList.remove("on");at(.45,()=>{Tx.textContent=l;Tx.classList.add("on");if(i<2)buzz(25);if(AC)bell([523.3,587.3,659.3,784,659.3,784,1046.5][i],.04,3)})});t+=d+.5});
 at(t,()=>{Tx.classList.remove("on");E.classList.remove("on");at(1.2,()=>{E.hidden=true;S.done=true;save();gc("finished");$("end").hidden=false})})}
 /* the text he can't send */
-function phoneSeq(){const d=R.d;R.ph=1;R.lock=99;d.v=0;d.walking=false;hint("");afterSay(()=>at(.4,()=>{const T=$("phTxt");T.textContent="";["phSent","phSent2","phRecv","phRecv0"].forEach(k=>{$(k).hidden=true;$(k).classList.remove("old")});$("phSt").textContent="";$("phone").hidden=false;R.obT=.95;
-at(.7,()=>{$("phRecv0").textContent="Haven't heard from you. You okay?";$("phRecv0").hidden=false;bell(784,.035,1.4);buzz([20,40,20])});
-let t=3.2;const type=w=>{for(const ch of w){at(t,()=>{T.textContent+=ch;buzz(4)});t+=.13}},del=()=>{for(let i=0;i<14;i++){at(t,()=>{T.textContent=T.textContent.slice(0,-1)});t+=.07}};
+function phBuzz(){if(!AC)return;const t=AC.currentTime;[0,.28].forEach(w=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=150;g.gain.setValueAtTime(.0001,t+w);g.gain.exponentialRampToValueAtTime(.05,t+w+.02);g.gain.setValueAtTime(.05,t+w+.17);g.gain.exponentialRampToValueAtTime(.0001,t+w+.2);const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=400;o.connect(lp);lp.connect(g);g.connect(master);o.start(t+w);o.stop(t+w+.22)})}
+function phoneSeq(){const d=R.d;R.ph=1;R.lock=99;d.v=0;d.walking=false;R.buzzOn=1;hint("📱 Bzzt… bzzt… his phone is buzzing");phBuzz();const rb=()=>{if(!R.buzzOn)return;phBuzz();at(1.6,rb)};at(1.6,rb);if(SQ.length)SQ.length=0;afterSay(()=>at(.3,()=>{R.buzzOn=0;hint("");const T=$("phTxt");T.textContent="";["phSent","phSent2","phRecv","phRecv0"].forEach(k=>{$(k).hidden=true;$(k).classList.remove("old")});$("phSt").textContent="";$("phone").hidden=false;R.obT=.95;
+at(.25,()=>{$("phRecv0").textContent="Haven't heard from you. You okay?";$("phRecv0").hidden=false;bell(784,.035,1.4);});
+let t=2.8;const type=w=>{for(const ch of w){at(t,()=>{T.textContent+=ch;});t+=.13}},del=()=>{for(let i=0;i<14;i++){at(t,()=>{T.textContent=T.textContent.slice(0,-1)});t+=.07}};
 type("I'm not okay.");t+=1.8;del();t+=1.1;type("I'm fine.");t+=.7;at(t,()=>{T.textContent="";$("phSent").textContent="I'm fine.";$("phSent").hidden=false;$("phSt").textContent="Delivered";bell(1046.5,.03,1)});
 at(t+2.2,()=>{$("phone").hidden=true;R.obT=.75;say("Why can't I just say it?\nWhy is it so hard to just…\nask for help?",4.2);afterSay(()=>{R.ph=0;R.lock=0})})}))}
 /* the moment he wants to give up for good */
@@ -375,7 +377,9 @@ function thump(t,v){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(
 function owl(){if(!AC)return;const t0=AC.currentTime+.05,pan=AC.createStereoPanner?AC.createStereoPanner():null,lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;if(pan){pan.pan.value=Math.random()*1.4-.7;lp.connect(pan);pan.connect(MB)}else lp.connect(MB);const base=340+Math.random()*60;
 [[0,.32,1],[.55,.22,.97],[.86,.5,.93]].forEach(([dt,len,m])=>{const t=t0+dt,o=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.frequency.setValueAtTime(base*m*1.04,t);o.frequency.linearRampToValueAtTime(base*m,t+len);lfo.frequency.value=5.5;lg.gain.value=5;lfo.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.07);g.gain.setValueAtTime(.05,t+len-.08);g.gain.exponentialRampToValueAtTime(.0001,t+len+.12);o.connect(g);g.connect(lp);o.start(t);lfo.start(t);o.stop(t+len+.2);lfo.stop(t+len+.2)})}
 function sndLabel(){const b=$("snd");b.textContent=muted?"Sound off":"Sound on";b.setAttribute("aria-pressed",String(!muted))}
-$("snd").onclick=()=>{muted=!muted;try{localStorage.setItem("lighthouse-sound",muted?"off":"on")}catch(e){}audioInit();if(master)master.gain.setTargetAtTime(muted?0:.9,AC.currentTime,.1);sndLabel()};sndLabel();
+$("snd").onclick=()=>{if(R.sOff||R.t-(R.sOffT||-9)<1.5){if(AC)AC.resume().catch(()=>{});return}muted=!muted;try{localStorage.setItem("lighthouse-sound",muted?"off":"on")}catch(e){}audioInit();if(master)master.gain.setTargetAtTime(muted?0:.9,AC.currentTime,.1);sndLabel()};sndLabel();
+const wake=()=>{if(AC&&!muted&&AC.state!=="running")AC.resume().catch(()=>{})};["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
+setInterval(()=>{const b=$("snd");if(!b)return;const off=!!(AC&&!muted&&R.run&&!document.hidden&&AC.state!=="running");if(off!==!!R.sOff){R.sOff=off;if(!off)R.sOffT=R.t;b.textContent=off?"🔈 Tap for sound":(muted?"Sound off":"Sound on");b.classList.toggle("nudge",off)}},1000);
 document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(R.run)AC.resume()});
 /* fireflies: the friends who come when called */
 const mkFF=on=>[[60,-170],[125,-70],[-40,-230]].map(([x,y],i)=>({x:on?R.d.x:x,y:on?R.d.y-30:R.d.y+y,st:on?2:0,i}));
