@@ -86,6 +86,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .small{font-size:13px;opacity:.7}
 .card.title{display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:none;padding:max(66px,9vh) 20px calc(16px + env(safe-area-inset-bottom))}
 .card.title[hidden]{display:none}
+.btn.chb{display:block;min-height:40px;padding:7px 16px;font-size:15px;margin:6px auto;background:rgba(8,10,20,.72);backdrop-filter:blur(3px)}
+#intro.pick .tl{display:none}
 .tTop #introBtns{margin-top:clamp(10px,2.5vh,22px)}
 .tTop,.tBot{max-width:440px;width:100%;text-align:center}
 .title h1{font:800 clamp(32px,9.5vw,48px)/1.05 Nunito,sans-serif;margin:0 0 12px;text-wrap:balance;color:#ffe2a8;text-shadow:0 0 22px rgba(255,196,107,.65),0 0 4px rgba(255,226,168,.5)}
@@ -122,8 +124,9 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:#f4ecdf;background:rgb
 <script>
 {
 const $=id=>document.getElementById(id),cv=$("cv"),stage=$("stage");let c=cv.getContext("2d");
-const KEY="lighthouse-v1",fresh=()=>({ch:0,fl:0,done:false,t:0});
-const clean=d=>{const s=fresh();if(!d||typeof d!=="object")return s;s.ch=Math.max(0,Math.min(4,Math.floor(+d.ch)||0));s.fl=Math.max(0,Math.min(7,Math.floor(+d.fl)||0));s.done=!!d.done;s.t=+d.t||0;return s};
+const KEY="lighthouse-v1",fresh=()=>({ch:0,fl:0,done:false,t:0,mx:0,fin:false});
+const clean=d=>{const s=fresh();if(!d||typeof d!=="object")return s;s.ch=Math.max(0,Math.min(4,Math.floor(+d.ch)||0));s.fl=Math.max(0,Math.min(7,Math.floor(+d.fl)||0));s.done=!!d.done;s.t=+d.t||0;s.fin=!!d.fin||s.done;s.mx=s.fin?4:Math.max(s.ch,Math.max(0,Math.min(4,Math.floor(+d.mx)||0)));return s};
+const restart=()=>{const m=S.mx,f=S.fin;S=fresh();S.mx=m;S.fin=f};
 let S=fresh();try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let ref=null,busyW=false,pendW=false,wT=null;
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(ref){clearTimeout(wT);wT=setTimeout(push,700)}}
@@ -153,7 +156,7 @@ const at=(s,fn)=>R.q.push({at:R.t+s,fn});
 const lerp=(a,b,u)=>a+(b-a)*u,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function go(n,col){if(R.trans)return;R.trans={to:n};R.fadeC=col||"4,5,10";R.fadeTo=1;hint("");say("")}
 const NM=[["Chapter 1","The Long Journey"],["Chapter 2","The Edge of the Dark"],["Chapter 3","The Broken Light"],["Chapter 4","The Flame"],["Chapter 5","The Next Lighthouse"]];
-function enter(n){gc("chapter-"+(n+1));title(...NM[n]);R.gSeen=false;R.gIdle=0;R.d.v=0;if(n<2)R.friends=false;R.hush=0;setMood(n>=4);R.ch=n;R.q=[];R.hold=null;R.lock=0;S.ch=n;if(n!==2)S.fl=0;save();CH[n].init();R.fadeTo=0}
+function enter(n){gc("chapter-"+(n+1));title(...NM[n]);R.gSeen=false;R.gIdle=0;R.d.v=0;if(n<2)R.friends=false;R.hush=0;setMood(n>=4);R.ch=n;R.q=[];R.hold=null;R.lock=0;S.ch=n;S.mx=Math.max(S.mx||0,n);if(n!==2)S.fl=0;save();CH[n].init();R.fadeTo=0}
 function startHold(need,fn,label){R.hold={need,t:0,fn};hint(label)}
 /* drawing helpers */
 function rr(x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
@@ -231,7 +234,7 @@ at(t+7.5,()=>{$("phone").hidden=true;say("I finally said it.\nI said it out loud
 const YOU=[["Hey.",2.4],["You.",2.4],["Yeah, you!!\nThe one holding this screen.",3.8],["You were my light\nwhen all I could see was dark.",4.6],["You kept pushing me.\nEven when I begged you to stop.",4.4],["Thank you for not giving up on me.",4],["Please don't give up on you, either.\nYou matter.\nYou will be bright too.",5.6]];
 function youSeq(){const E=$("you"),Tx=$("youT");R.d.smile=1;R.d.wave=R.t+60;E.hidden=false;requestAnimationFrame(()=>E.classList.add("on"));buzz([40,60,40]);let t=1.2;
 YOU.forEach(([l,d],i)=>{at(t,()=>{Tx.classList.remove("on");at(.45,()=>{Tx.textContent=l;Tx.classList.add("on");if(i<2)buzz(25);if(AC)bell([523.3,587.3,659.3,784,659.3,784,1046.5][i],.04,3)})});t+=d+.5});
-at(t,()=>{Tx.classList.remove("on");E.classList.remove("on");at(1.2,()=>{E.hidden=true;S.done=true;save();gc("finished");$("end").hidden=false})})}
+at(t,()=>{Tx.classList.remove("on");E.classList.remove("on");at(1.2,()=>{E.hidden=true;S.done=true;S.fin=true;S.mx=4;save();gc("finished");$("end").hidden=false})})}
 /* the text he can't send */
 function phBuzz(){if(!AC)return;const t=AC.currentTime;[0,.28].forEach(w=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=150;g.gain.setValueAtTime(.0001,t+w);g.gain.exponentialRampToValueAtTime(.05,t+w+.02);g.gain.setValueAtTime(.05,t+w+.17);g.gain.exponentialRampToValueAtTime(.0001,t+w+.2);const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=400;o.connect(lp);lp.connect(g);g.connect(master);o.start(t+w);o.stop(t+w+.22)})}
 function phoneSeq(){const d=R.d;R.ph=1;R.lock=99;d.v=0;d.walking=false;R.buzzOn=1;hint("📱 Bzzt… bzzt… his phone is buzzing");phBuzz();const rb=()=>{if(!R.buzzOn)return;phBuzz();at(1.6,rb)};at(1.6,rb);if(SQ.length)SQ.length=0;afterSay(()=>at(.3,()=>{R.buzzOn=0;hint("");const T=$("phTxt");T.textContent="";["phSent","phSent2","phRecv","phRecv0"].forEach(k=>{$(k).hidden=true;$(k).classList.remove("old")});$("phSt").textContent="";$("phone").hidden=false;R.obT=.95;
@@ -476,9 +479,10 @@ requestAnimationFrame(frame)}
 function btn(t,cls,fn){const b=document.createElement("button");b.className="btn"+(cls?" "+cls:"");b.textContent=t;b.onclick=fn;return b}
 function gc(p){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:p,event:true})}catch(e){}}
 function begin(ch){gc(ch?"continue":"start");audioInit();$("intro").hidden=true;$("end").hidden=true;R.run=true;R.fadeC="4,5,10";R.fade=1;enter(ch)}
-function intro(){const box=$("introBtns");box.innerHTML="";const mid=!S.done&&(S.ch>0||S.fl>0);
-if(mid){box.append(btn("Continue","",()=>begin(S.ch)),btn("Start from the beginning","ghost",()=>{S=fresh();save();begin(0)}))}else box.append(btn(S.done?"Play again":"Begin","",()=>{S=fresh();save();begin(0)}));$("intro").hidden=false}
-$("again").onclick=()=>{S=fresh();save();begin(0)};
+function intro(){$("intro").classList.remove("pick");const box=$("introBtns");box.innerHTML="";const mid=!S.done&&(S.ch>0||S.fl>0);
+if(mid){box.append(btn("Continue","",()=>begin(S.ch)),btn("Start from the beginning","ghost",()=>{restart();save();begin(0)}))}else box.append(btn(S.done?"Play again":"Begin","",()=>{restart();save();begin(0)}));if(S.fin||S.mx>0)box.append(btn("Choose a chapter","ghost",chPick));$("intro").hidden=false}
+function chPick(){$("intro").classList.add("pick");const box=$("introBtns");box.innerHTML="";const top=S.fin?4:S.mx;const l=document.createElement("p");l.className="small";l.style.margin="0 0 6px";l.textContent="Jump to a chapter";box.append(l);NM.forEach(([a,b],i)=>{if(i>top)return;box.append(btn(a+": "+b,"ghost chb",()=>{gc("chapter-select-"+(i+1));restart();S.ch=i;save();begin(i)}))});box.append(btn("Back","ghost chb",intro))}
+$("again").onclick=()=>{restart();save();begin(0)};
 CH[0].init();R.q=[];R.fade=.35;intro();requestAnimationFrame(frame);
 (async()=>{try{if(!window.claude||!claude.use)return;const u=await claude.use("user");const id=u&&await u.id();const db=await claude.use("db");if(!db||!id)return;
 const r=db.doc("data/users/"+id+"/lighthouse");const snap=await Promise.race([r.get(),new Promise((_,j)=>setTimeout(()=>j(0),10000))]);ref=r;
