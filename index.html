@@ -99,6 +99,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:#f4ecdf;background:rgb
 .end .small{color:#4a3826;opacity:.85}
 .end a{color:inherit}
 </style>
+<script data-goatcounter="https://christaldragon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div id="stage">
@@ -151,7 +152,7 @@ const at=(s,fn)=>R.q.push({at:R.t+s,fn});
 const lerp=(a,b,u)=>a+(b-a)*u,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function go(n,col){if(R.trans)return;R.trans={to:n};R.fadeC=col||"4,5,10";R.fadeTo=1;hint("");say("")}
 const NM=[["Chapter 1","The Long Journey"],["Chapter 2","The Edge of the Dark"],["Chapter 3","The Broken Light"],["Chapter 4","The Flame"],["Chapter 5","The Next Lighthouse"]];
-function enter(n){title(...NM[n]);R.gSeen=false;R.gIdle=0;R.d.v=0;if(n<2)R.friends=false;R.hush=0;setMood(n>=4);R.ch=n;R.q=[];R.hold=null;R.lock=0;S.ch=n;if(n!==2)S.fl=0;save();CH[n].init();R.fadeTo=0}
+function enter(n){gc("chapter-"+(n+1));title(...NM[n]);R.gSeen=false;R.gIdle=0;R.d.v=0;if(n<2)R.friends=false;R.hush=0;setMood(n>=4);R.ch=n;R.q=[];R.hold=null;R.lock=0;S.ch=n;if(n!==2)S.fl=0;save();CH[n].init();R.fadeTo=0}
 function startHold(need,fn,label){R.hold={need,t:0,fn};hint(label)}
 /* drawing helpers */
 function rr(x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
@@ -229,7 +230,7 @@ at(t+7.5,()=>{$("phone").hidden=true;say("I finally said it.\nI said it out loud
 const YOU=[["Hey.",2.4],["You.",2.4],["Yeah, you!!\nThe one holding this screen.",3.8],["You were my light\nwhen all I could see was dark.",4.6],["You kept pushing me.\nEven when I begged you to stop.",4.4],["Thank you for not giving up on me.",4],["Please don't give up on you, either.\nYou matter.\nYou will be bright too.",5.6]];
 function youSeq(){const E=$("you"),Tx=$("youT");R.d.smile=1;R.d.wave=R.t+60;E.hidden=false;requestAnimationFrame(()=>E.classList.add("on"));buzz([40,60,40]);let t=1.2;
 YOU.forEach(([l,d],i)=>{at(t,()=>{Tx.classList.remove("on");at(.45,()=>{Tx.textContent=l;Tx.classList.add("on");if(i<2)buzz(25);if(AC)bell([523.3,587.3,659.3,784,659.3,784,1046.5][i],.04,3)})});t+=d+.5});
-at(t,()=>{Tx.classList.remove("on");E.classList.remove("on");at(1.2,()=>{E.hidden=true;S.done=true;save();$("end").hidden=false})})}
+at(t,()=>{Tx.classList.remove("on");E.classList.remove("on");at(1.2,()=>{E.hidden=true;S.done=true;save();gc("finished");$("end").hidden=false})})}
 /* the text he can't send */
 function phoneSeq(){const d=R.d;R.ph=1;R.lock=99;d.v=0;d.walking=false;hint("");afterSay(()=>at(.4,()=>{const T=$("phTxt");T.textContent="";["phSent","phSent2","phRecv","phRecv0"].forEach(k=>{$(k).hidden=true;$(k).classList.remove("old")});$("phSt").textContent="";$("phone").hidden=false;R.obT=.95;
 at(.7,()=>{$("phRecv0").textContent="Haven't heard from you. You okay?";$("phRecv0").hidden=false;bell(784,.035,1.4);buzz([20,40,20])});
@@ -237,13 +238,13 @@ let t=3.2;const type=w=>{for(const ch of w){at(t,()=>{T.textContent+=ch;buzz(4)}
 type("I'm not okay.");t+=1.8;del();t+=1.1;type("I'm fine.");t+=.7;at(t,()=>{T.textContent="";$("phSent").textContent="I'm fine.";$("phSent").hidden=false;$("phSt").textContent="Delivered";bell(1046.5,.03,1)});
 at(t+2.2,()=>{$("phone").hidden=true;R.obT=.75;say("Why can't I just say it?\nWhy is it so hard to just…\nask for help?",4.2);afterSay(()=>{R.ph=0;R.lock=0})})}))}
 /* the moment he wants to give up for good */
-function giveUp(){const d=R.d;R.gu=1;R.hush=1;if(AC)pads.forEach(g=>g.gain.setTargetAtTime(0,AC.currentTime,.8));R.lock=99;d.v=0;d.walking=false;d.sit=true;R.lieT=1;R.obT=.07;d.tired=1;d.smile=-.7;hint("");buzz([60,120,60,120,200]);
+function giveUp(){gc("gave-up-moment");const d=R.d;R.gu=1;R.hush=1;if(AC)pads.forEach(g=>g.gain.setTargetAtTime(0,AC.currentTime,.8));R.lock=99;d.v=0;d.walking=false;d.sit=true;R.lieT=1;R.obT=.07;d.tired=1;d.smile=-.7;hint("");buzz([60,120,60,120,200]);
 say("I don't want to do this anymore.",3.8);say("The snow's soft.\nMy brain is so quiet down here.",3.8);say("What if I just stayed here…\nand didn't get up?\nGave up?",4.6);
 afterSay(()=>at(.6,()=>{$("keepB").textContent="Keep going";$("keep").hidden=false}))}
 $("keepB").onclick=()=>{const d=R.d;if(!R.gu)return;R.gu++;buzz(20);if(AC)bell([440,523.3,659.3][Math.min(2,R.gu-2)],.05,2.4);
 if(R.gu===2){R.obT=.22;R.lieT=.55;$("keepB").textContent="Don't give up. I care.";say("…Why?\nWhy do you even care?",3.4)}
 else if(R.gu===3){R.obT=.42;R.lieT=.2;$("keepB").textContent="Get up, Wick. I understand.";say("You don't even know me.\nYou don't know how heavy this is.",3.8)}
-else{$("keep").hidden=true;R.gu=0;R.hush=0;setMood(false);R.lieT=0;R.obT=.8;d.tired=.6;d.smile=-.2;if(AC)[523.3,659.3,784].forEach((f,i)=>bell(f,.05,3,i*.2));
+else{gc("got-up");$("keep").hidden=true;R.gu=0;R.hush=0;setMood(false);R.lieT=0;R.obT=.8;d.tired=.6;d.smile=-.2;if(AC)[523.3,659.3,784].forEach((f,i)=>bell(f,.05,3,i*.2));
 at(.9,()=>{d.sit=false});say("…Okay.\nOkay. I'm up.\nI'll keep going.",3.4);say("I don't know why you won't give up on me.\nBut… umm…\nthank you.",4.2);afterSay(()=>{R.lock=0;hint("Keep going")})}};
 /* chapter 1: lost in the dark */
 const g1=x=>470+14*Math.sin(x/210)+7*Math.sin(x/73+1);
@@ -469,7 +470,8 @@ if(R.ch<2&&R.hold)ring(R.d.x,R.d.y-24,R.hold.t/R.hold.need);
 if(R.fade>0){c.setTransform(1,0,0,1,0,0);c.fillStyle="rgba("+R.fadeC+","+R.fade+")";c.fillRect(0,0,cv.width,cv.height)}
 requestAnimationFrame(frame)}
 function btn(t,cls,fn){const b=document.createElement("button");b.className="btn"+(cls?" "+cls:"");b.textContent=t;b.onclick=fn;return b}
-function begin(ch){audioInit();$("intro").hidden=true;$("end").hidden=true;R.run=true;R.fadeC="4,5,10";R.fade=1;enter(ch)}
+function gc(p){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:p,event:true})}catch(e){}}
+function begin(ch){gc(ch?"continue":"start");audioInit();$("intro").hidden=true;$("end").hidden=true;R.run=true;R.fadeC="4,5,10";R.fade=1;enter(ch)}
 function intro(){const box=$("introBtns");box.innerHTML="";const mid=!S.done&&(S.ch>0||S.fl>0);
 if(mid){box.append(btn("Continue","",()=>begin(S.ch)),btn("Start from the beginning","ghost",()=>{S=fresh();save();begin(0)}))}else box.append(btn(S.done?"Play again":"Begin","",()=>{S=fresh();save();begin(0)}));$("intro").hidden=false}
 $("again").onclick=()=>{S=fresh();save();begin(0)};
