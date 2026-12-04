@@ -29,8 +29,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #keep a{color:#ffd79a}
 @keyframes kIn{from{opacity:0}to{opacity:1}}
 #phone{position:absolute;left:50%;top:13%;transform:translateX(-50%);width:min(70%,250px);background:#0c1124;border:2px solid #2b3766;border-radius:26px;padding:14px 14px 12px;color:#e8edff;font:600 15px/1.35 Nunito,sans-serif;box-shadow:0 0 60px rgba(90,140,255,.35);z-index:4;animation:kIn .6s ease both}
-#phone[hidden],#phSent[hidden],#phSent2[hidden],#phRecv[hidden]{display:none}
-.phS.old{opacity:.55}
+#phone[hidden],#phRecv0[hidden],#phSent[hidden],#phSent2[hidden],#phRecv[hidden]{display:none}
+.phS.old,.phR.old{opacity:.55}
 .phR{margin:0 auto 10px 0;width:max-content;max-width:80%;background:#2a3150;color:#fff;border-radius:16px 16px 16px 4px;padding:7px 12px}
 .phT{text-align:center;font-weight:800;font-size:13px;opacity:.7;margin-bottom:22px}
 .phS{margin:0 0 10px auto;width:max-content;max-width:80%;background:#3b6cff;color:#fff;border-radius:16px 16px 4px 16px;padding:7px 12px}
@@ -107,7 +107,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:#f4ecdf;background:rgb
 <div id="hint"></div>
 <div id="memo" aria-live="polite"><small id="memoL"></small><span id="memoT"></span><em id="memoN"></em><b id="memoTap">Tap anywhere to keep going</b></div>
 <div id="keep" hidden><button class="btn" id="keepB">Keep going</button><p>If you have ever felt like Wick, you are not alone. <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a> lists free, confidential support near you.</p></div>
-<div id="phone" hidden><div class="phT">Sam</div><div class="phS" id="phSent" hidden></div><div class="phS" id="phSent2" hidden></div><div class="phR" id="phRecv" hidden></div><div class="phIn"><span id="phTxt"></span><i></i></div><small id="phSt"></small></div>
+<div id="phone" hidden><div class="phT">Sam</div><div class="phR" id="phRecv0" hidden></div><div class="phS" id="phSent" hidden></div><div class="phS" id="phSent2" hidden></div><div class="phR" id="phRecv" hidden></div><div class="phIn"><span id="phTxt"></span><i></i></div><small id="phSt"></small></div>
 <div id="echo" hidden><div class="eT" id="eT"><small id="eTl"></small><p id="eTt"></p></div><div class="eN" id="eN"><small>Now</small><p id="eNt"></p></div></div>
 <div id="you" hidden><small>Wick is talking to you</small><p id="youT"></p></div>
 <div id="ttl"></div>
@@ -131,7 +131,7 @@ function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr
 new ResizeObserver(resize).observe(stage);resize();
 const P={down:false,x:0,y:0,sx:0,sy:0,moved:0};
 const toW=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/k+R.camX,(e.clientY-r.top)/k+R.camY]};
-cv.addEventListener("pointerdown",e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}[P.x,P.y]=toW(e);P.sx=P.x;P.sy=P.y;P.down=true;P.moved=0;if(R.memOpen){P.down=false;memHide();return}CH[R.ch].down&&CH[R.ch].down()});
+cv.addEventListener("pointerdown",e=>{if(AC&&AC.state!=="running"&&!muted)AC.resume().catch(()=>{});e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}[P.x,P.y]=toW(e);P.sx=P.x;P.sy=P.y;P.down=true;P.moved=0;if(R.memOpen){P.down=false;memHide();return}CH[R.ch].down&&CH[R.ch].down()});
 cv.addEventListener("pointermove",e=>{if(!P.down)return;const[x,y]=toW(e);P.moved+=Math.hypot(x-P.x,y-P.y);P.x=x;P.y=y});
 const up=()=>{if(!P.down)return;P.down=false;CH[R.ch].up&&CH[R.ch].up()};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
@@ -220,7 +220,7 @@ at(t,()=>{E.classList.remove("on");at(1.1,()=>{E.hidden=true;go(4,"255,246,226")
 function endSeq(){say("I wanted to give up so many times.\nI almost did.\nI'm so, so glad I didn't.");say("I remember who I am now.\nI'm still in here.\nI was always in here.");
 afterSay(()=>at(.6,()=>{R.cloudT=R.t;R.d.smile=-.2;R.d.tired=.4;buzz(30);at(1.4,()=>say("Oh.\nThere it is again.\nThat heavy feeling.",3.6));
 at(6,()=>{R.d.smile=.8;R.d.tired=0;say("It still comes back sometimes.\nBut now I know it passes.",4.2);say("It still hurts sometimes.\nIt might always hurt a little.\nBut I'm still here.");say("That little one on the pier\nis holding a tiny light.\nJust like I was.");say("Hold on, little one.\nIt gets brighter.\nI promise.");say("Maybe now\nI get to be someone else's light.");afterSay(()=>at(1,textSam))})}))}
-function textSam(){say("There's one more thing I need to do.",3.4);afterSay(()=>at(.3,()=>{const T=$("phTxt");T.textContent="";$("phSent").textContent="I'm fine.";$("phSent").hidden=false;$("phSent").classList.add("old");$("phSent2").hidden=true;$("phRecv").hidden=true;$("phSt").textContent="";$("phone").hidden=false;
+function textSam(){say("There's one more thing I need to do.",3.4);afterSay(()=>at(.3,()=>{const T=$("phTxt");T.textContent="";$("phSent").textContent="I'm fine.";$("phSent").hidden=false;$("phSent").classList.add("old");$("phRecv0").textContent="Haven't heard from you. You okay?";$("phRecv0").hidden=false;$("phRecv0").classList.add("old");$("phSent2").hidden=true;$("phRecv").hidden=true;$("phSt").textContent="";$("phone").hidden=false;
 let t=1.2;for(const ch of "I'm not okay. But I'm getting there."){at(t,()=>{T.textContent+=ch;buzz(4)});t+=.1}t+=.6;
 at(t,()=>{T.textContent="";$("phSent2").textContent="I'm not okay. But I'm getting there.";$("phSent2").hidden=false;$("phSt").textContent="Delivered";bell(1046.5,.03,1)});
 at(t+2,()=>{$("phSt").textContent="";$("phRecv").textContent="…";$("phRecv").hidden=false});
@@ -231,8 +231,9 @@ function youSeq(){const E=$("you"),Tx=$("youT");R.d.smile=1;R.d.wave=R.t+60;E.hi
 YOU.forEach(([l,d],i)=>{at(t,()=>{Tx.classList.remove("on");at(.45,()=>{Tx.textContent=l;Tx.classList.add("on");if(i<2)buzz(25);if(AC)bell([523.3,587.3,659.3,784,659.3,784,1046.5][i],.04,3)})});t+=d+.5});
 at(t,()=>{Tx.classList.remove("on");E.classList.remove("on");at(1.2,()=>{E.hidden=true;S.done=true;save();$("end").hidden=false})})}
 /* the text he can't send */
-function phoneSeq(){const d=R.d;R.ph=1;R.lock=99;d.v=0;d.walking=false;hint("");afterSay(()=>at(.4,()=>{const T=$("phTxt");T.textContent="";$("phSent").hidden=true;$("phSt").textContent="";$("phone").hidden=false;R.obT=.95;
-let t=.9;const type=w=>{for(const ch of w){at(t,()=>{T.textContent+=ch;buzz(4)});t+=.13}},del=()=>{for(let i=0;i<14;i++){at(t,()=>{T.textContent=T.textContent.slice(0,-1)});t+=.07}};
+function phoneSeq(){const d=R.d;R.ph=1;R.lock=99;d.v=0;d.walking=false;hint("");afterSay(()=>at(.4,()=>{const T=$("phTxt");T.textContent="";["phSent","phSent2","phRecv","phRecv0"].forEach(k=>{$(k).hidden=true;$(k).classList.remove("old")});$("phSt").textContent="";$("phone").hidden=false;R.obT=.95;
+at(.7,()=>{$("phRecv0").textContent="Haven't heard from you. You okay?";$("phRecv0").hidden=false;bell(784,.035,1.4);buzz([20,40,20])});
+let t=3.2;const type=w=>{for(const ch of w){at(t,()=>{T.textContent+=ch;buzz(4)});t+=.13}},del=()=>{for(let i=0;i<14;i++){at(t,()=>{T.textContent=T.textContent.slice(0,-1)});t+=.07}};
 type("I'm not okay.");t+=1.8;del();t+=1.1;type("I'm fine.");t+=.7;at(t,()=>{T.textContent="";$("phSent").textContent="I'm fine.";$("phSent").hidden=false;$("phSt").textContent="Delivered";bell(1046.5,.03,1)});
 at(t+2.2,()=>{$("phone").hidden=true;R.obT=.75;say("Why can't I just say it?\nWhy is it so hard to just…\nask for help?",4.2);afterSay(()=>{R.ph=0;R.lock=0})})}))}
 /* the moment he wants to give up for good */
@@ -267,7 +268,7 @@ const[hx,hy]=hand();darkSky(hx,hy,40+130*R.ob,452);snowFx(1);grainFx(.08);}
 init(){Object.assign(R.d,{x:40,y:470,dir:1,tired:.8,smile:-.5});R.ds=1;R.ob=R.obT=.72;R.door=0;R.dstate=0;R.ddrag=null;R.waves=0;at(2.6,()=>hint("Keep going"))},
 update(dt){const d=R.d;walkTo(20,410,48,dt);d.y=470;if(d.walking)hint("");
 if(R.dstate===0&&d.x>90){R.dstate=-2;say("Cold sand.\nEven the ground gave up.\nJust like me.",3.6)}if(R.dstate===-2&&d.x>220){R.dstate=-1;say("The sea.\nSo loud.\nJust like my mind.",3.6)}if(R.dstate===-1&&d.x>330&&!R.waves){R.waves=1;say("I used to love the ocean.\nNow it just sounds like my head.|Does it ever stop?",3.6)}
-if(R.dstate===-1&&d.x>=405){R.dstate=1;R.lock=1.5;say("A door.\nIt's probably locked.\nLife is never this simple.",4.5);at(2.5,()=>hint("Drag the door open"))}
+if(R.dstate===-1&&d.x>=405){R.dstate=.5;R.lock=99;say("A door.\nIt's probably locked.\nLife is never this simple.",4.2);afterSay(()=>{R.dstate=1;R.lock=0;hint("Drag the door open")})}
 if(R.dstate===1&&R.ddrag&&P.down){R.door=clamp(R.ddrag.o+Math.abs(P.x-R.ddrag.x)/70,0,1);if(R.door>=1){R.dstate=2;hint("");R.lock=99;say("WHAT?\nIt opened.\n…Wait. It actually opened…",3.4);afterSay(()=>at(.3,()=>{R.fadeC="4,5,10";R.fadeTo=1;at(1.1,()=>{say("");askMem()})}))}}
 R.camX=clamp(d.x-VW*.3,0,Math.max(0,640-VW));R.camY=0},
 down(){if(R.dstate===1&&P.x>415&&P.x<490&&P.y>380&&P.y<480)R.ddrag={x:P.x,o:R.door}},up(){R.ddrag=null},
@@ -360,7 +361,7 @@ for(const f of[103.83,155.56,130.8,196,261.6,329.6]){const o=AC.createOscillator
 function setMood(b){bright=b;if(!AC)return;const t=AC.currentTime;pads.forEach((g,i)=>g.gain.setTargetAtTime(b?(i>=2?.032:0):(i<2?.035:0),t,b?2.2:1.5))}
 function bell(f,v,d,w){if(!AC)return;v=v||.06;d=d||2.6;const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(MB);o.start(t);o.stop(t+d+.1)}
 function step(){if(!AC)return;const st=R.ch===2,t=AC.currentTime,s=AC.createBufferSource();s.buffer=WN;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=st?760:300;f.Q.value=st?2.2:.9;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(st?.3:.22,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.13);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*1.5,.16)}
-function snd(dt){if(!AC)return;const WV=[.04,.3,.05,.05,.36][R.ch];waveG.gain.setTargetAtTime(WV*(.55+.45*Math.sin(R.t*.45)),AC.currentTime,.25);
+function snd(dt){if(!AC)return;if(AC.state!=="running"){if(!muted&&!document.hidden&&R.t>(R.arT||0)){R.arT=R.t+2;AC.resume().catch(()=>{})}return}const WV=[.04,.3,.05,.05,.36][R.ch];waveG.gain.setTargetAtTime(WV*(.55+.45*Math.sin(R.t*.45)),AC.currentTime,.25);
 if(R.run&&R.d.walking){stepT-=dt;if(stepT<=0){step();stepT=R.ch===2?.5+(R.fl||0)*.04:.42}}else stepT=0;
 if(bright&&R.ch===4){const now=AC.currentTime;if(!seqT||seqT<now-1)seqT=now+.15;while(seqT<now+.35){const bar=Math.floor(seqI/8)%4,st=seqI%8,ch=PROG2[bar],pat=[0,1,2,3,2,1,2,3];const sad=(R.cloud||0)>.3;piano(ch[pat[st]]*(sad?.94:1),st===0?.06:.038,seqT);if(st===0)piano(ch[0]/2,.055,seqT);if(st===4)piano(ch[2]*2,.026,seqT);seqI++;seqT+=.42}if(R.t>nextBell){bell([1046.5,1174.7,1318.5,1568][Math.floor(Math.random()*4)],.03,3.5);nextBell=R.t+3+Math.random()*3}}
 else if(bright){if(R.t>nextBell){const sc=[523.3,587.3,659.3,784,880,1046.5];bell(sc[Math.floor(Math.random()*sc.length)],.045,3.5);nextBell=R.t+1.4+Math.random()*1.8}}
